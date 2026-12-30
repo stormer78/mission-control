@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en" data-film="{{film}}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#030a06">
+<title>{{name}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23030a06'/%3E%3Crect x='1' y='1' width='14' height='14' fill='none' stroke='%235ef29d' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='4.5' fill='none' stroke='%235ef29d' stroke-width='1'/%3E%3Ccircle cx='8' cy='8' r='1.5' fill='%235ef29d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-180.png">
+</head>
+<body>
+<canvas id="matrix-rain" class="matrix-rain" aria-hidden="true"></canvas>
+<div class="crt-overlay" aria-hidden="true"></div>
+<header>
+  <div class="bar">
+    <div class="brand">
+      <svg class="radar-emblem" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+        <circle cx="32" cy="32" r="28" class="r-ring"/>
+        <circle cx="32" cy="32" r="19" class="r-ring dim"/>
+        <circle cx="32" cy="32" r="10" class="r-ring dim"/>
+        <ellipse cx="32" cy="32" rx="13" ry="28" class="r-ring dim"/>
+        <ellipse cx="32" cy="32" rx="28" ry="11" class="r-ring dim"/>
+        <line x1="32" y1="2" x2="32" y2="62" class="r-axis"/>
+        <line x1="2" y1="32" x2="62" y2="32" class="r-axis"/>
+        <g class="r-sweep">
+          <path d="M32 32 L32 4 A28 28 0 0 1 56 18 Z" class="r-cone"/>
+          <line x1="32" y1="32" x2="32" y2="4" class="r-arm"/>
+        </g>
+        <circle cx="44" cy="21" r="2.2" class="r-blip"/>
+        <circle cx="23" cy="41" r="1.7" class="r-blip dim"/>
+        <circle cx="32" cy="32" r="2" class="r-core"/>
+      </svg>
+      <svg class="barbie-emblem" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" fill="#ffffff" stroke="#fff5a8" stroke-width="2.5"/>
+        <path d="M32 50 C20 40, 12 32, 12 23 C12 16, 17 12, 23 12 C27 12, 30 14, 32 18 C34 14, 37 12, 41 12 C47 12, 52 16, 52 23 C52 32, 44 40, 32 50 Z" fill="#ff1493"/>
+        <path d="M22 14 L25 6 L32 12 L39 6 L42 14 Z" fill="#ffd04d" stroke="#ff1493" stroke-width="1"/>
+        <text x="25" y="34" fill="#ffffff" font-size="16" font-weight="900">✦</text>
+      </svg>
+      <svg class="hal-emblem" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true">
+        <defs>
+          <radialGradient id="hal-lens" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff0c4"/>
+            <stop offset="22%" stop-color="#ff2a1f"/>
+            <stop offset="60%" stop-color="#8a0000"/>
+            <stop offset="100%" stop-color="#0a0000"/>
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29" fill="#181a1f" stroke="#5a606e" stroke-width="2.5"/>
+        <circle cx="32" cy="32" r="22" fill="url(#hal-lens)"/>
+        <circle cx="32" cy="32" r="5" fill="#fff6d6" class="hal-core"/>
+        <ellipse cx="24" cy="22" rx="6" ry="3" transform="rotate(-32 24 22)" fill="rgba(255,255,255,0.28)"/>
+      </svg>
+      <div class="brand-text">
+        <h1 id="brand-title">{{name}}</h1>
+        <span id="sys-id" class="sys-id">LOCAL CONSOLE // DECK C</span>
+      </div>
+    </div>
+    <div class="sys-right">
+      <span id="link-status" class="link-pill ok"><i class="beacon" aria-hidden="true"></i>LINK: STANDBY</span>
+      <span id="mission-clock" class="clock-readout" aria-label="Mission clock">T+00:00:00</span>
+      <p id="fresh" role="status"></p>
+      <button id="refresh" class="micro-btn ghost">SYNC</button>
+      <select id="toggle-theme" class="micro-btn theme-btn theme-select" aria-label="Console theme" title="Select console theme">
+      </select>
+      <button id="toggle-phosphor" type="button" class="micro-btn" title="Switch phosphor color (P31 Green / P3 Amber)">P31</button>
+      <button id="toggle-crt" type="button" class="micro-btn" title="Toggle CRT scanlines and glow">CRT:ON</button>
+      <button id="toggle-telem" type="button" class="micro-btn" title="Toggle live telemetry strip">TELEM:ON</button>
+      <button id="toggle-sfx" type="button" class="micro-btn" title="Toggle themed Web Audio sound effects">SFX:OFF</button>
+      <button id="open-cmd" type="button" class="micro-btn" title="Open Command Palette (Cmd+K)">⌘K</button>
+    </div>
+  </div>
+  <div class="hud-strip">
+    <div id="gauges"></div>
+    <section id="telemetry-deck" class="telem-deck" aria-label="Live telemetry visuals">
+      <div class="telem-card telem-globe-card">
+        <svg id="wire-globe" class="wire-globe" viewBox="0 0 120 82" width="76" height="52" aria-hidden="true">
+          <line x1="60" y1="3" x2="60" y2="79" class="wg-axis"/>
+          <line x1="8" y1="41" x2="112" y2="41" class="wg-axis"/>
+          <circle id="wg-outer" cx="60" cy="41" r="32" class="wg-outer"/>
+          <ellipse cx="60" cy="41" rx="44" ry="13" transform="rotate(-18 60 41)" class="wg-orbit"/>
+          <circle cx="60" cy="41" r="24" class="wg-sphere"/>
+          <ellipse cx="60" cy="41" rx="24" ry="7.5" class="wg-lat"/>
+          <ellipse cx="60" cy="41" rx="20.5" ry="15" class="wg-lat dim"/>
+          <ellipse id="wg-m0" cx="60" cy="41" rx="24" ry="24" class="wg-lat"/>
+          <ellipse id="wg-m1" cx="60" cy="41" rx="17" ry="24" class="wg-lat"/>
+          <ellipse id="wg-m2" cx="60" cy="41" rx="9" ry="24" class="wg-lat"/>
+          <ellipse id="wg-m3" cx="60" cy="41" rx="2" ry="24" class="wg-lat dim"/>
+          <rect id="wg-target" x="74" y="29" width="7" height="7" class="wg-target"/>
+          <circle id="wg-vessel" cx="94" cy="29" r="2.6" class="wg-vessel"/>
+        </svg>
+        <svg class="barbie-heart-viz" viewBox="0 0 96 64" width="76" height="52" aria-hidden="true">
+          <ellipse cx="48" cy="35" rx="38" ry="12" transform="rotate(-14 48 35)" fill="none" stroke="#ff99cc" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <path class="bh-heart" d="M48 54 C33 43, 24 34, 24 24 C24 17, 29 12, 36 12 C41 12, 45 15, 48 20 C51 15, 55 12, 60 12 C67 12, 72 17, 72 24 C72 34, 63 43, 48 54 Z" fill="#ff1493" stroke="#ff80bf" stroke-width="2"/>
+          <path d="M38 14 L41 5 L48 11 L55 5 L58 14 Z" fill="#ffd04d" stroke="#ff1493" stroke-width="1"/>
+          <text class="bh-spark1" x="10" y="22" fill="#ff1493" font-size="13">✦</text>
+          <text class="bh-spark2" x="76" y="20" fill="#ffd04d" font-size="14">★</text>
+          <text class="bh-spark1" x="74" y="54" fill="#d946ef" font-size="12">♥</text>
+          <text class="bh-spark2" x="14" y="52" fill="#ff69b4" font-size="11">✦</text>
+        </svg>
+        <div class="telem-globe-meta">
+          <div id="telem-nodes" class="telem-code">NODES: --</div>
+          <div id="telem-agents">SES: --</div>
+          <div id="telem-hex" class="telem-hex">0x00 0x00</div>
+        </div>
+      </div>
+      <div class="telem-card telem-osc-card">
+        <div class="telem-head"><span id="telem-osc-lbl">OSC</span><span id="telem-osc-read" class="telem-code">CPU · MEM</span></div>
+        <svg id="telem-wave" class="telem-wave" viewBox="0 0 260 76" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+      <div class="telem-card telem-spec-card">
+        <div class="telem-head"><span id="telem-spec-lbl">LOAD</span><span id="telem-spec-sub" class="telem-code">8-CH</span></div>
+        <div id="telem-spec" class="telem-spec" aria-hidden="true"></div>
+      </div>
+    </section>
+  </div>
+  <nav id="tabs" aria-label="Views"></nav>
+  <div class="lcars-divider lcars-divider-top" aria-hidden="true">
+    <div class="lcars-elbow-up"><span>02-654598</span></div>
+    <div class="lcars-segs">
+      <span class="seg-blue"></span>
+      <span class="seg-gold"></span>
+      <span class="seg-lilac"></span>
+      <span class="seg-lilac wide"></span>
+      <span class="seg-rust"></span>
+    </div>
+  </div>
+</header>
+<div class="lcars-shell">
+  <aside class="lcars-rail" aria-hidden="true">
+    <div class="lcars-elbow-down"><span>03-975683</span></div>
+    <div class="lcars-block blk-rust"><span>04-765466</span></div>
+    <div class="lcars-block blk-gold sm"><span>05-224353</span></div>
+    <div class="lcars-block blk-peach tall"><span>06-576565</span></div>
+    <div class="lcars-block blk-blue"><span>07-419204</span></div>
+    <div class="lcars-block blk-lilac grow"><span>08-882109</span></div>
+  </aside>
+  <div class="lcars-content">
+    <div class="lcars-divider lcars-divider-bot" aria-hidden="true">
+      <div class="lcars-segs">
+        <span class="seg-rust wide"></span>
+        <span class="seg-cream sm"></span>
+        <span class="seg-cream"></span>
+        <span class="seg-lilac wide"></span>
+        <span class="seg-gold"></span>
+      </div>
+    </div>
+    <main>
+      <section id="waiting" aria-labelledby="waiting-head">
+        <h2 id="waiting-head" tabindex="-1"><span id="waiting-count" aria-live="polite"></span></h2>
+        <div id="waiting-list"></div>
+        <p id="waiting-tell" class="meta"></p>
+        <p id="push-warn" class="hot"></p>
+        <details id="push"><summary>Alerts on your phone and other devices</summary><div id="push-box"></div><p id="push-note" role="status"></p></details>
+      </section>
+      <form id="ask">
+        <label for="ask-text"><span class="prompt-glyph" aria-hidden="true">&gt;</span> <span id="ask-label-text">ASK THE ORCHESTRATOR</span><span class="cursor-block" aria-hidden="true"></span></label>
+        <div class="row"><textarea id="ask-text" rows="1" maxlength="2000" placeholder="Start a task, change a priority, or ask for a status report..."></textarea><button id="ask-submit">SEND</button></div>
+        <p id="ask-note" role="status"></p>
+      </form>
+      <div id="warn"></div>
+      <div id="view"></div>
+    </main>
+  </div>
+</div>
+<footer class="term-foot" aria-hidden="true">
+  <div id="term-foot-in" class="term-foot-in">
+    <span>CMD+ENTER: SEND</span>
+    <span>CLICK TASK: INSPECT / EDIT</span>
+    <span>ARROW KEYS: SCRUB TELEMETRY PLOTS</span>
+    <span class="foot-right">SYS.STATUS: NOMINAL</span>
+  </div>
+</footer>
+<dialog id="edit"><form method="dialog" id="edit-form"></form></dialog>
+<dialog id="cmd-palette" class="cmd-dialog" aria-label="Command palette">
+  <div class="cmd-box">
+    <input id="cmd-input" type="search" placeholder="Jump to tab, theme, task, or action..." autocomplete="off">
+    <ul id="cmd-list" class="cmd-list" role="listbox"></ul>
+  </div>
+</dialog>
+<div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+<div id="theme-flash" class="theme-flash" aria-hidden="true"></div>
+<div class="barbie-flair" aria-hidden="true">
+  <div class="barbie-cameo barbie-left">
+    <svg viewBox="0 0 120 120" width="96" height="96">
+      <defs>
+        <linearGradient id="bg-grad1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff69b4"/>
+          <stop offset="100%" stop-color="#ff1493"/>
+        </linearGradient>
+      </defs>
+      <circle cx="60" cy="60" r="54" fill="url(#bg-grad1)" stroke="#ffffff" stroke-width="4"/>
+      <circle cx="60" cy="60" r="47" fill="none" stroke="#fff5a8" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <!-- Classic vintage ponytail silhouette -->
+      <path d="M52 98 C50 86, 54 78, 56 72 C52 70, 49 66, 48 61 C45 60, 44 58, 45 55 C44 52, 46 49, 49 47 C47 41, 50 32, 58 29 C65 26, 73 29, 76 35 C82 31, 91 33, 93 41 C95 49, 88 57, 83 62 C88 60, 92 64, 90 70 C87 76, 79 75, 76 70 C74 66, 76 58, 79 53 C77 56, 72 58, 70 63 C69 68, 71 74, 72 78 C75 84, 78 90, 79 98 Z" fill="#ffffff"/>
+      <!-- Glam bow at ponytail tie -->
+      <path d="M74 34 L82 28 L80 37 Z M74 34 L84 37 L77 42 Z" fill="#fff5a8"/>
+      <circle cx="75" cy="35" r="2.5" fill="#ff1493"/>
+      <!-- Sparkles -->
+      <text x="19" y="34" fill="#fff5a8" font-size="14">✦</text>
+      <text x="90" y="92" fill="#fff5a8" font-size="13">♥</text>
+    </svg>
+    <span class="barbie-badge">HI BARBIE!</span>
+  </div>
+  <div class="barbie-cameo barbie-right">
+    <svg viewBox="0 0 120 120" width="96" height="96">
+      <defs>
+        <linearGradient id="bg-grad2" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ff85c2"/>
+          <stop offset="100%" stop-color="#e6007e"/>
+        </linearGradient>
+      </defs>
+      <circle cx="60" cy="60" r="54" fill="url(#bg-grad2)" stroke="#ffffff" stroke-width="4"/>
+      <circle cx="60" cy="60" r="47" fill="none" stroke="#fff5a8" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <!-- Mirrored glamorous Barbie fashion silhouette with tiara -->
+      <path d="M68 98 C70 86, 66 78, 64 72 C68 70, 71 66, 72 61 C75 60, 76 58, 75 55 C76 52, 74 49, 71 47 C73 41, 70 32, 62 29 C55 26, 47 29, 44 35 C38 31, 29 33, 27 41 C25 49, 32 57, 37 62 C32 60, 28 64, 30 70 C33 76, 41 75, 44 70 C46 66, 44 58, 41 53 C43 56, 48 58, 50 63 C51 68, 49 74, 48 78 C45 84, 42 90, 41 98 Z" fill="#ffffff"/>
+      <!-- Little gold tiara -->
+      <path d="M53 27 L56 20 L60 25 L64 19 L67 27 Z" fill="#fff5a8"/>
+      <!-- Sparkles -->
+      <text x="86" y="34" fill="#fff5a8" font-size="14">✦</text>
+      <text x="18" y="92" fill="#fff5a8" font-size="13">♥</text>
+    </svg>
+    <span class="barbie-badge">DREAMHOUSE</span>
+  </div>
+</div>
+<noscript>This terminal requires JavaScript.</noscript>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

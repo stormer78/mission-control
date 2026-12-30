@@ -1,0 +1,10 @@
+# Your own settings and everything the server stores: board, keys, tokens, transcripts, logs.
+settings.json
+data/
+*.log
+*.tmp
+.env*
+*.pem
+*.key
+.DS_Store
+node_modules/

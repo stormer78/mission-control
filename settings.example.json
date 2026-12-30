@@ -1,0 +1,16 @@
+{
+  "name": "Mission control",
+  "port": 4787,
+  "root": "~/projects",
+  "backlogFile": "FOLLOW-UPS.md",
+  "claudeConfigDir": "~/.claude",
+  "releaseOwners": [],
+  "filmThemes": false,
+  "pushContact": "https://example.com",
+  "machine": {
+    "name": "This computer",
+    "limits": { "builds": 2, "memPct": 15, "diskGB": 30, "gbPerBuild": 8 }
+  },
+  "buildWatchdog": { "on": false, "memPct": 6, "diskGB": 10 },
+  "remotes": []
+}
