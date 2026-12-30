@@ -64,6 +64,7 @@ test('mc: a task, a chat message both ways, and the backlog', async () => {
   const s = await state(); assert.deepEqual(s.board.messages.map(m => [m.from, m.text]), [['orchestrator', 'Hello "there" $(id) `x`'], ['you', 'Hi back']]);
   assert.match(read('inbox.jsonl'), /Hi back/); assert.equal(s.live.backlog.data[0].title, 'Write the guide');
   assert.notEqual((await mc('save', 'tasks', '{"status":"nonsense"}')).code, 0);
+  for (let n = 0; n < 100 && !(await state()).live.machine.data; n++) await new Promise(r => setTimeout(r, 100)); // the first measurement takes a moment
   assert.match(await ok('capacity'), /^\d+ more/);
 });
 test('an approval can be created and withdrawn, and never used without a signature', async () => {
